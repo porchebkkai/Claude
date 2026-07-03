@@ -41,7 +41,8 @@ router.get('/', wrap(async (req, res) => {
     },
     settings: {
       restrictToDomain: CONFIG.RESTRICT_TO_DOMAIN,
-      schoolDomain: CONFIG.SCHOOL_DOMAIN
+      schoolDomain: CONFIG.SCHOOL_DOMAIN,
+      googleClientId: CONFIG.GOOGLE_CLIENT_ID
     }
   });
 }));

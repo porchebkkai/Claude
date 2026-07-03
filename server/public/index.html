@@ -17,6 +17,8 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <!-- QRCode.js (media sharing QR codes) -->
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <!-- Google Identity Services (sign-in) -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 
   <!-- Project styles + Tailwind theme config (served from Styles.html) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -53,6 +55,19 @@
 </head>
 
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-screen">
+
+  <!-- Sign-in gate: shown by boot() when no valid token is stored -->
+  <div id="signin-overlay" class="hidden fixed inset-0 z-50 bg-slate-50 dark:bg-slate-900 flex items-center justify-center p-4">
+    <div class="ui-card shadow-card p-8 max-w-sm w-full text-center space-y-4">
+      <img src="https://img2.pic.in.th/IMG_98426b7507513c51ba19.png" alt="Iqra Muslim School Logo"
+           class="w-20 h-20 object-contain mx-auto" onerror="this.style.display='none'">
+      <div>
+        <h2 class="text-lg font-bold text-blue-700 dark:text-blue-300" data-i18n="signInTitle">คลังสื่อการสอน</h2>
+        <p class="text-sm text-slate-400 mt-1" data-i18n="signInHint">ลงชื่อเข้าใช้ด้วยบัญชี Google ของคุณ</p>
+      </div>
+      <div id="gis-button" class="flex justify-center"></div>
+    </div>
+  </div>
 
   <!-- =============================== Layout =============================== -->
   <div class="flex min-h-screen">
@@ -546,6 +561,9 @@
           <dd id="set-role" class="font-medium">—</dd>
         </div>
       </dl>
+      <button id="set-signout" class="btn btn-ghost text-red-500 mt-2">
+        <i class="fa-solid fa-arrow-right-from-bracket"></i> <span data-i18n="btnSignOut">ออกจากระบบ</span>
+      </button>
     </div>
 
     <!-- Appearance -->

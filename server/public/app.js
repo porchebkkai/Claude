@@ -204,7 +204,12 @@ var TRANSLATIONS = {
 
     /* Categories table */
     noCategoriesYet:     'ยังไม่มีหมวดหมู่',
-    loadingCats:         'กำลังโหลด…'
+    loadingCats:         'กำลังโหลด…',
+
+    /* Sign-in */
+    signInTitle:         'คลังสื่อการสอน',
+    signInHint:          'ลงชื่อเข้าใช้ด้วยบัญชี Google ของคุณ',
+    btnSignOut:          'ออกจากระบบ'
   },
 
   en: {
@@ -403,7 +408,12 @@ var TRANSLATIONS = {
 
     /* Categories table */
     noCategoriesYet:     'No categories yet',
-    loadingCats:         'Loading…'
+    loadingCats:         'Loading…',
+
+    /* Sign-in */
+    signInTitle:         'Teaching Resource Hub',
+    signInHint:          'Sign in with your Google account',
+    btnSignOut:          'Sign out'
   }
 };
 
@@ -482,6 +492,23 @@ function qs(params) {
     parts.push(encodeURIComponent(k) + '=' + encodeURIComponent(v));
   });
   return parts.length ? '?' + parts.join('&') : '';
+}
+
+/* Returns the stored ID token if present and not expired (60s skew), else null. */
+function getStoredToken() {
+  var token = localStorage.getItem('iqra-token');
+  if (!token) return null;
+  try {
+    var payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    if (payload.exp && (payload.exp * 1000) < (Date.now() + 60000)) {
+      localStorage.removeItem('iqra-token');
+      return null;
+    }
+    return token;
+  } catch (e) {
+    localStorage.removeItem('iqra-token');
+    return null;
+  }
 }
 
 /* fetch → REST API. Rejects with Error carrying the server's message. */
@@ -567,6 +594,8 @@ async function boot() {
   initTheme();
   wireChrome();
 
+  if (!getStoredToken()) { showSignIn(); return; }
+
   try {
     var data = await api.bootstrap();
     APP.user    = data.user;
@@ -585,6 +614,36 @@ async function boot() {
   } else {
     route();
   }
+}
+
+/* Shows the GIS sign-in overlay; app does not boot until a credential arrives. */
+async function showSignIn() {
+  document.getElementById('signin-overlay').classList.remove('hidden');
+  try {
+    var cfg = await api.bootstrap(); // anonymous — only needs settings.googleClientId
+    await gisReady();
+    google.accounts.id.initialize({
+      client_id: cfg.settings.googleClientId,
+      callback: function (resp) {
+        localStorage.setItem('iqra-token', resp.credential);
+        location.reload();
+      }
+    });
+    google.accounts.id.renderButton(document.getElementById('gis-button'),
+      { theme: 'outline', size: 'large' });
+  } catch (err) {
+    showError(err);
+  }
+}
+
+/* Resolves when the GIS client script has loaded (async defer — may race boot). */
+function gisReady() {
+  return new Promise(function (resolve) {
+    (function check() {
+      if (window.google && google.accounts && google.accounts.id) return resolve();
+      setTimeout(check, 100);
+    })();
+  });
 }
 
 function paintUserChrome() {
@@ -1190,6 +1249,13 @@ function renderSettings() {
 
   document.getElementById('set-theme').addEventListener('click', toggleTheme);
   document.getElementById('set-export').addEventListener('click', exportCsv);
+
+  var so = document.getElementById('set-signout');
+  if (so) so.onclick = function () {
+    localStorage.removeItem('iqra-token');
+    if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
+    location.reload();
+  };
 
   var importInput = document.getElementById('set-import');
   if (!APP.user.canEdit) {
