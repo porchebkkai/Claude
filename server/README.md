@@ -89,7 +89,31 @@ Runs `node --test`. Every suite uses a stubbed Sheets/Drive client (or a
 stubbed `fetch` for the Canva service) — the test suite never makes a live
 Google API or external network call.
 
-## 9. Notes / known limitations
+## 9. Frontend
+
+`server/public/` (`index.html`, `styles.css`, `app.js`) is the SPA served by
+this Express process — `npm start` then open `http://localhost:<PORT>/`. It
+was converted from the GAS `HtmlService` frontend; the GAS files at the repo
+root are the deployed-until-cutover originals, and the repo-root `assets/`
+folder remains a mirror of *those* GAS files (per existing repo convention),
+**not** of `server/public/`.
+
+**Auth.** The app is gated by Google Sign-In (GIS). **Ops prerequisite:** the
+OAuth 2.0 Client ID used for `GOOGLE_CLIENT_ID` must list the serving
+origin(s) — `http://localhost:3001` for dev, plus the production origin —
+under **Authorized JavaScript origins** in the GCP console, or the sign-in
+button silently fails to render.
+
+**Known limitation.** Google ID tokens live ~1 hour; on expiry the app
+returns to the sign-in screen (one click to re-enter). If the GIS script is
+blocked (ad-blocker/offline), the sign-in button cannot render — the overlay
+title/hint still shows, just without a button.
+
+See `server/docs/frontend-smoke-checklist.md` for the manual verification
+checklist (covers what a browser + live Google account is needed for; not
+automatable in CI).
+
+## 10. Notes / known limitations
 
 - **Fresh start only.** There is no migration path from the old GAS-era
   Sheets data; `scripts/setup.js` creates empty tabs.
