@@ -109,6 +109,17 @@ returns to the sign-in screen (one click to re-enter). If the GIS script is
 blocked (ad-blocker/offline), the sign-in button cannot render — the overlay
 title/hint still shows, just without a button.
 
+**Known limitation — the overlay is UX, not access control.** The read
+endpoints (`GET /api/media`, `/api/dashboard`, `/api/media/:id` — which
+increments `viewCount` — and friends) are anonymously accessible by design:
+a request with no `Authorization: Bearer` header is served as an anonymous
+Viewer, not rejected. The sign-in overlay only gates the *frontend*; anyone
+who calls the API directly bypasses it entirely. Separately, any signed-in
+Google account that isn't in the `Users` sheet is granted `DEFAULT_ROLE`
+(`Teacher`, i.e. write access) unless `RESTRICT_TO_DOMAIN` is enabled — so in
+production, enable `RESTRICT_TO_DOMAIN`/`SCHOOL_DOMAIN` to stop arbitrary
+Google accounts from getting write access.
+
 See `server/docs/frontend-smoke-checklist.md` for the manual verification
 checklist (covers what a browser + live Google account is needed for; not
 automatable in CI).

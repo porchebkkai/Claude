@@ -20,7 +20,7 @@
   <!-- Google Identity Services (sign-in) -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 
-  <!-- Project styles + Tailwind theme config (served from Styles.html) -->
+  <!-- Project styles (styles.css) + inline Tailwind theme config -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -613,14 +613,14 @@
         <li><i class="fa-solid fa-lock text-brand-500 mr-2"></i>Role-based permissions on every write/delete</li>
       </ul>
       <p class="text-xs text-slate-400 mt-3">
-        Domain restriction and admin emails are configured in <code>Config.gs</code> and the deployment access setting.
+        Domain restriction and admin emails are configured via the server's <code>.env</code> / <code>config.js</code>.
       </p>
     </div>
   </section>
 </template>
 
 
-  <!-- Application logic (served from JavaScript.html) -->
+  <!-- Application logic (app.js) -->
   <script src="app.js"></script>
 </body>
 </html>

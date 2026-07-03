@@ -17,9 +17,10 @@ frontend or auth-related change) before treating the deployment as verified.
       Categories nav entries are hidden; a `?page=upload` deep-link bounces
       to the dashboard with a permission toast.
 - [ ] **4. Dashboard.** All 4 stat cards populate; the doughnut and line
-      charts render. Toggling dark mode re-renders the charts. Toggling
-      TH/EN switches every visible string, including the sign-in overlay
-      strings when signed out.
+      charts render. Toggling dark mode re-renders the charts. While signed
+      in, toggle TH/EN and confirm every visible string switches, then sign
+      out and confirm the sign-in overlay renders in the language you left
+      it in (`initLang` runs before the sign-in gate).
 - [ ] **5. Repository.** Search is debounced; each filter works; pagination
       works; card/table view toggles. The favorite heart toggles and
       persists after a reload.

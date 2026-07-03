@@ -610,7 +610,7 @@ async function boot() {
   window.addEventListener('hashchange', route);
   if (!location.hash) {
     var qp = new URLSearchParams(location.search).get('page');
-    location.hash = '#' + (PAGES[qp] ? qp : 'dashboard');
+    location.hash = '#' + (Object.prototype.hasOwnProperty.call(PAGES, qp) ? qp : 'dashboard');
   } else {
     route();
   }
@@ -674,7 +674,7 @@ var PAGES = {
 
 function route() {
   var page = (location.hash || '#dashboard').slice(1).split('?')[0] || 'dashboard';
-  if (!PAGES[page]) page = 'dashboard';
+  if (!Object.prototype.hasOwnProperty.call(PAGES, page)) page = 'dashboard';
 
   if ((page === 'upload' || page === 'categories') && APP.user && !APP.user.canEdit) {
     toastErr(t('permissionError'));
@@ -1464,8 +1464,8 @@ function wireChrome() {
   });
   bd.addEventListener('click', closeSidebar);
 
-  // Intercept nav-link clicks so <base target="_top"> doesn't navigate the
-  // GAS host frame — just update the hash in the current frame instead.
+  // Intercept nav-link clicks so this SPA's hash router owns navigation
+  // instead of a full page load to the link's href.
   document.querySelectorAll('.nav-link').forEach(function (link) {
     link.addEventListener('click', function (e) {
       e.preventDefault();
