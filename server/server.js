@@ -20,6 +20,7 @@ const mediaRoutes = require('./routes/media');
 const categoriesRoutes = require('./routes/categories');
 const engagementRoutes = require('./routes/engagement');
 const dashboardRoutes = require('./routes/dashboard');
+const canvaRoutes = require('./routes/canva');
 
 const app = express();
 
@@ -40,6 +41,7 @@ app.use('/api/media', mediaRoutes);
 app.use('/api', categoriesRoutes);
 app.use('/api', engagementRoutes);
 app.use('/api', dashboardRoutes);
+app.use('/api/canva', canvaRoutes);
 
 app.use(errorHandler);
 
