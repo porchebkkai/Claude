@@ -19,6 +19,7 @@ const uploadRoutes = require('./routes/upload');
 const mediaRoutes = require('./routes/media');
 const categoriesRoutes = require('./routes/categories');
 const engagementRoutes = require('./routes/engagement');
+const dashboardRoutes = require('./routes/dashboard');
 
 const app = express();
 
@@ -38,6 +39,7 @@ app.use('/api/users', usersRoutes);
 app.use('/api/media', mediaRoutes);
 app.use('/api', categoriesRoutes);
 app.use('/api', engagementRoutes);
+app.use('/api', dashboardRoutes);
 
 app.use(errorHandler);
 
