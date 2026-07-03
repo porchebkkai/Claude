@@ -15,12 +15,19 @@ const { identify } = require('./middleware/auth');
 const { errorHandler } = require('./middleware/http');
 const bootstrapRoutes = require('./routes/bootstrap');
 const usersRoutes = require('./routes/users');
+const uploadRoutes = require('./routes/upload');
 
 const app = express();
 
 app.use(cors());
-app.use(express.json({ limit: '5mb' }));
 app.use(identify);
+
+// Mounted ahead of the global 5mb JSON parser below: upload.js applies its
+// own 70mb parser route-level, and a request matched here never reaches the
+// global parser, so large file payloads aren't rejected at 5mb first.
+app.use('/api/upload', uploadRoutes);
+
+app.use(express.json({ limit: '5mb' }));
 
 app.use('/api/bootstrap', bootstrapRoutes);
 app.use('/api/users', usersRoutes);
