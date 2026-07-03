@@ -17,6 +17,8 @@ const bootstrapRoutes = require('./routes/bootstrap');
 const usersRoutes = require('./routes/users');
 const uploadRoutes = require('./routes/upload');
 const mediaRoutes = require('./routes/media');
+const categoriesRoutes = require('./routes/categories');
+const engagementRoutes = require('./routes/engagement');
 
 const app = express();
 
@@ -34,7 +36,8 @@ app.use('/api/bootstrap', bootstrapRoutes);
 app.use('/api/users', usersRoutes);
 
 app.use('/api/media', mediaRoutes);
-// --- Later tasks mount additional route modules here (categories, favorites, etc.) ---
+app.use('/api', categoriesRoutes);
+app.use('/api', engagementRoutes);
 
 app.use(errorHandler);
 
