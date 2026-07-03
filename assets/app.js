@@ -32,6 +32,8 @@
  *                             card/table toggle, filters, pagination, edit/delete
  * 6. UPLOAD PAGE           -> renderUpload(): drag&drop, FileReader -> base64,
  *                             progress bar, uploadFile() + saveMediaData()
+ *                             maybeFetchCanvaThumb() -> api.canvaThumb() auto-fills
+ *                             #m-thumb from CanvaService.gs fetchCanvaThumbnail()
  * 7. CATEGORIES PAGE       -> renderCategories(): add/list/delete departments
  * 8. REPORTS PAGE          -> renderReports(): charts + PDF/CSV export
  * 9. SETTINGS PAGE         -> renderSettings(): theme, import/export, security info

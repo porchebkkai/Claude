@@ -105,6 +105,8 @@ var TRANSLATIONS = {
     fieldDesc:           'คำอธิบาย',
     fieldDescPh:         'สรุปสั้นๆ ของเนื้อหา…',
     placeholderExtUrl:   'https://… (YouTube, เว็บไซต์ ฯลฯ)',
+    fieldThumbUrl:       'URL รูปตัวอย่าง (ไม่บังคับ)',
+    placeholderThumbUrl: 'เติมอัตโนมัติสำหรับลิงก์ Canva หรือวาง URL รูปภาพเอง',
     btnCancel:           'ยกเลิก',
     btnSave:             'บันทึกสื่อ',
 
@@ -191,6 +193,7 @@ var TRANSLATIONS = {
     errNameRequired:     'กรุณาใส่ชื่อ',
     errChooseFile:       'กรุณาเลือกไฟล์',
     errEnterUrl:         'กรุณาใส่ URL',
+    infoCanvaThumbFail:  'ไม่สามารถดึงรูปตัวอย่างจาก Canva ได้ กรุณาวาง URL รูปภาพเอง',
     errFileTooLarge:     'ไฟล์มีขนาดใหญ่เกินไป',
     errExtNotAllowed:    'ไฟล์ประเภทนี้ไม่ได้รับอนุญาต',
     errCouldNotRead:     'ไม่สามารถอ่านไฟล์ได้',
@@ -301,6 +304,8 @@ var TRANSLATIONS = {
     fieldDesc:           'Description',
     fieldDescPh:         'Short summary of the material…',
     placeholderExtUrl:   'https://… (YouTube, web page, shared drive, etc.)',
+    fieldThumbUrl:       'Thumbnail URL (optional)',
+    placeholderThumbUrl: 'Auto-filled for Canva links, or paste an image URL',
     btnCancel:           'Cancel',
     btnSave:             'Save Media',
 
@@ -387,6 +392,7 @@ var TRANSLATIONS = {
     errNameRequired:     'Name is required',
     errChooseFile:       'Please choose a file',
     errEnterUrl:         'Please enter a URL',
+    infoCanvaThumbFail:  "Couldn't fetch Canva thumbnail — paste an image URL manually",
     errFileTooLarge:     'File is too large',
     errExtNotAllowed:    'This file type is not allowed',
     errCouldNotRead:     'Could not read file',
@@ -517,6 +523,7 @@ var api = {
   addComment:       function (id, tx, r) { return call('addComment', id, tx, r); },
   deleteComment:    function (id) { return call('deleteComment', id); },
   upload:           function (p) { return call('uploadFile', p); },
+  canvaThumb:       function (url) { return call('fetchCanvaThumbnail', url); },
   exportCsv:        function () { return call('exportMediaCsv'); },
   importCsv:        function (csv) { return call('importMediaCsv', csv); },
   reportPdf:        function () { return call('generateReportPdf'); }
@@ -938,6 +945,20 @@ function renderUpload() {
   });
   document.getElementById('file-remove').addEventListener('click', clearFile);
   document.getElementById('upload-form').addEventListener('submit', submitUpload);
+  document.getElementById('m-link').addEventListener('change', maybeFetchCanvaThumb);
+}
+
+async function maybeFetchCanvaThumb() {
+  var link = document.getElementById('m-link').value.trim();
+  var thumbField = document.getElementById('m-thumb');
+  if (!/canva\.com\/design\//i.test(link) || thumbField.value.trim()) return;
+  try {
+    var res = await api.canvaThumb(link);
+    if (res.success) thumbField.value = res.thumbnailUrl;
+    else { console.warn('Canva thumbnail fetch failed:', res.error); Toast.fire({ icon: 'info', title: t('infoCanvaThumbFail') }); }
+  } catch (err) {
+    console.warn('Canva thumbnail fetch failed:', err);
+  }
 }
 
 function setUploadMode(mode) {
@@ -1033,6 +1054,13 @@ async function submitUpload(e) {
       if (!link) { saveBtn.disabled = false; return toastErr(t('errEnterUrl')); }
       record.driveLink = link;
       record.mediaType = record.mediaType || 'Link';
+      record.thumbnailUrl = document.getElementById('m-thumb').value.trim();
+      if (!record.thumbnailUrl && /canva\.com\/design\//i.test(link)) {
+        try {
+          var canvaRes = await api.canvaThumb(link);
+          if (canvaRes.success) record.thumbnailUrl = canvaRes.thumbnailUrl;
+        } catch (err) { console.warn('Canva thumbnail fetch failed:', err); }
+      }
     }
     await api.save(record);
     setProgress(100, t('progressDone'));
