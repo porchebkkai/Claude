@@ -6,6 +6,7 @@
  * ---------------------------------------------------------------------------
  */
 
+const path = require('node:path');
 const express = require('express');
 const cors = require('cors');
 const { CONFIG, assertGoogleClientId } = require('./config');
@@ -21,6 +22,11 @@ const dashboardRoutes = require('./routes/dashboard');
 const canvaRoutes = require('./routes/canva');
 
 const app = express();
+
+// Static SPA shell (index.html/styles.css/app.js). No catch-all fallback: the
+// app uses hash routing, so every page URL is really "/" — a wildcard route
+// here would turn typo'd /api paths into HTML 200s instead of 404s.
+app.use(express.static(path.join(__dirname, 'public')));
 
 app.use(cors());
 app.use(identify);

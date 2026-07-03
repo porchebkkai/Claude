@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="th" class="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>คลังสื่อการสอน โรงเรียนอิกเราะสามัญศึกษา</title>
+
+  <!-- ============================ External CDNs ============================ -->
+  <!-- Tailwind CSS (utility-first UI framework) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome (iconography) -->
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- SweetAlert2 (notifications / modals) -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <!-- Chart.js (dashboard visualisations) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- QRCode.js (media sharing QR codes) -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+
+  <!-- Project styles + Tailwind theme config (served from Styles.html) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+  // Tailwind CDN configuration. `darkMode: 'class'` lets us toggle the theme by
+  // adding/removing the `dark` class on <html>.
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        colors: {
+          // Brand blues
+          brand: {
+            50:  '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 300: '#93c5fd',
+            400: '#60a5fa', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8',
+            800: '#1e40af', 900: '#1e3a8a'
+          },
+          // Pastel yellow accent
+          accent: {
+            100: '#fef9c3', 200: '#fef08a', 300: '#fde047', 400: '#facc15'
+          }
+        },
+        boxShadow: {
+          card: '0 1px 3px rgba(0,0,0,0.08), 0 4px 16px rgba(37,99,235,0.06)',
+          cardHover: '0 8px 28px rgba(37,99,235,0.18)'
+        }
+      }
+    }
+  };
+</script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-screen">
+
+  <!-- =============================== Layout =============================== -->
+  <div class="flex min-h-screen">
+
+    <!-- ----------------------------- Sidebar ----------------------------- -->
+    <aside id="sidebar"
+           class="sidebar fixed lg:static z-40 w-64 h-screen bg-white dark:bg-slate-800
+                  border-r border-slate-200 dark:border-slate-700 flex flex-col
+                  -translate-x-full lg:translate-x-0 transition-transform duration-200">
+
+      <!-- Brand: school logo + name -->
+      <div class="flex items-center gap-3 px-4 py-3 border-b border-slate-200 dark:border-slate-700 min-h-[4.5rem]">
+        <img src="https://img2.pic.in.th/IMG_98426b7507513c51ba19.png"
+             alt="Iqra Muslim School Logo"
+             class="w-12 h-12 object-contain rounded-lg flex-shrink-0"
+             onerror="this.style.display='none'">
+        <div class="leading-tight min-w-0">
+          <p class="font-bold text-blue-700 dark:text-blue-300 text-sm leading-snug" data-i18n="sidebarShort">คลังสื่อ</p>
+          <p class="text-xs text-slate-400 leading-snug" data-i18n="sidebarSub">คลังสื่อการสอน</p>
+        </div>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1" id="nav-menu">
+        <a href="#dashboard"   class="nav-link" data-page="dashboard"><i class="fa-solid fa-gauge-high w-5"></i><span data-i18n="navDashboard">แดชบอร์ด</span></a>
+        <a href="#repository"  class="nav-link" data-page="repository"><i class="fa-solid fa-photo-film w-5"></i><span data-i18n="navAllMedia">สื่อทั้งหมด</span></a>
+        <a href="#upload"      class="nav-link" data-page="upload"><i class="fa-solid fa-cloud-arrow-up w-5"></i><span data-i18n="navAddMedia">เพิ่มสื่อใหม่</span></a>
+        <a href="#categories"  class="nav-link" data-page="categories"><i class="fa-solid fa-tags w-5"></i><span data-i18n="navCategories">หมวดหมู่</span></a>
+        <a href="#reports"     class="nav-link" data-page="reports"><i class="fa-solid fa-chart-pie w-5"></i><span data-i18n="navReports">รายงาน</span></a>
+        <a href="#settings"    class="nav-link" data-page="settings"><i class="fa-solid fa-gear w-5"></i><span data-i18n="navSettings">ตั้งค่า</span></a>
+      </nav>
+
+      <!-- Sidebar footer -->
+      <div class="p-4 border-t border-slate-200 dark:border-slate-700 text-xs text-slate-400 text-center">
+        <p data-i18n="footerText">© 2026 โรงเรียนอิกเราะสามัญศึกษา</p>
+      </div>
+    </aside>
+
+    <!-- Mobile sidebar backdrop -->
+    <div id="backdrop" class="fixed inset-0 bg-black/40 z-30 hidden lg:hidden"></div>
+
+    <!-- --------------------------- Main column --------------------------- -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Header -->
+      <header class="sticky top-0 z-20 h-16 bg-white/90 dark:bg-slate-800/90 backdrop-blur
+                     border-b border-slate-200 dark:border-slate-700 flex items-center
+                     justify-between px-4 lg:px-6">
+        <div class="flex items-center gap-3">
+          <button id="menu-toggle" class="lg:hidden text-slate-600 dark:text-slate-300 text-xl">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div>
+            <h1 class="font-bold text-base lg:text-lg text-slate-800 dark:text-white leading-tight">
+              <span data-i18n="schoolName">โรงเรียนอิกเราะสามัญศึกษา</span>
+            </h1>
+            <p class="text-xs text-slate-400 hidden sm:block" data-i18n="headerSub">คลังสื่อการสอน</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1 lg:gap-2">
+          <!-- Language toggle: TH / EN pill -->
+          <button id="lang-toggle" title="Switch language / เปลี่ยนภาษา"
+                  class="h-9 px-3 rounded-full border border-slate-200 dark:border-slate-600
+                         text-xs font-bold text-slate-600 dark:text-slate-200
+                         hover:bg-brand-50 dark:hover:bg-slate-700 transition flex items-center gap-1">
+            <i class="fa-solid fa-language text-sm"></i>
+            <span id="lang-label">TH</span>
+          </button>
+
+          <!-- Dark mode toggle -->
+          <button id="theme-toggle" title="Toggle dark mode"
+                  class="w-10 h-10 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700
+                         text-slate-600 dark:text-yellow-300 transition">
+            <i class="fa-solid fa-moon dark:hidden"></i>
+            <i class="fa-solid fa-sun hidden dark:inline"></i>
+          </button>
+
+          <!-- User chip -->
+          <div class="flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-slate-700">
+            <div class="w-9 h-9 rounded-full bg-blue-100 dark:bg-blue-900 text-blue-700
+                        dark:text-blue-200 flex items-center justify-center font-semibold"
+                 id="user-avatar">?</div>
+            <div class="hidden sm:block leading-tight">
+              <p class="text-sm font-medium" id="user-email">Loading…</p>
+              <p class="text-xs text-slate-400"><span id="user-role">—</span></p>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Page content host: page partials are swapped in here -->
+      <main id="app-content" class="flex-1 p-4 lg:p-6 max-w-7xl w-full mx-auto">
+        <div class="flex items-center justify-center h-64 text-slate-400">
+          <i class="fa-solid fa-spinner fa-spin text-3xl"></i>
+        </div>
+      </main>
+
+      <!-- Site-wide footer -->
+      <footer class="border-t border-slate-200 dark:border-slate-700 py-4 px-6 text-center text-xs text-slate-400">
+        <p class="font-medium">โรงเรียนอิกเราะสามัญศึกษา &nbsp;·&nbsp; Iqra Muslim School</p>
+        <p>© <span id="year"></span> คลังสื่อการสอน &nbsp;·&nbsp; Teaching Resource Hub</p>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ===================== Page templates (hidden) ===================== -->
+<!--
+  DashboardPage.html
+  Dashboard view: summary stat cards + Chart.js visualisations + recent uploads.
+  Markup only; behaviour lives in JavaScript.html (renderDashboard()).
+-->
+<template id="page-dashboard">
+  <section class="space-y-6">
+
+    <!-- Page heading -->
+    <div class="flex items-center justify-between flex-wrap gap-3">
+      <div>
+        <h2 class="text-2xl font-bold" data-i18n="pageDashboardTitle">แดชบอร์ด</h2>
+        <p class="text-slate-400 text-sm" data-i18n="pageDashboardSub">ภาพรวมคลังสื่อการสอนของโรงเรียน</p>
+      </div>
+      <button type="button" onclick="location.hash='#upload'" class="btn btn-primary"><i class="fa-solid fa-plus"></i> <span data-i18n="navAddMedia">เพิ่มสื่อใหม่</span></button>
+    </div>
+
+    <!-- Stat cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="stat-cards">
+      <!-- populated by JS -->
+    </div>
+
+    <!-- Charts -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="ui-card shadow-card p-5">
+        <h3 class="font-semibold mb-4"><i class="fa-solid fa-chart-pie text-brand-500 mr-2"></i><span data-i18n="mediaByType">สื่อตามประเภท</span></h3>
+        <div class="h-64"><canvas id="chart-type"></canvas></div>
+      </div>
+      <div class="ui-card shadow-card p-5">
+        <h3 class="font-semibold mb-4"><i class="fa-solid fa-chart-line text-brand-500 mr-2"></i><span data-i18n="uploadsTrend">การอัปโหลด (6 เดือนล่าสุด)</span></h3>
+        <div class="h-64"><canvas id="chart-uploads"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Recent + top viewed -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="ui-card shadow-card p-5">
+        <h3 class="font-semibold mb-3"><i class="fa-solid fa-clock-rotate-left text-brand-500 mr-2"></i><span data-i18n="recentUploads">อัปโหลดล่าสุด</span></h3>
+        <ul class="divide-y divide-slate-100 dark:divide-slate-700" id="recent-list"></ul>
+      </div>
+      <div class="ui-card shadow-card p-5">
+        <h3 class="font-semibold mb-3"><i class="fa-solid fa-fire text-accent-400 mr-2"></i><span data-i18n="mostViewed">ดูมากที่สุด</span></h3>
+        <ul class="divide-y divide-slate-100 dark:divide-slate-700" id="top-list"></ul>
+      </div>
+    </div>
+  </section>
+</template>
+<!--
+  RepositoryPage.html
+  "All Media" view: filter bar, card/table view toggle, results grid, pagination.
+  Behaviour: renderRepository(), loadMedia() in JavaScript.html.
+-->
+<template id="page-repository">
+  <section class="space-y-5">
+
+    <div class="flex items-center justify-between flex-wrap gap-3">
+      <div>
+        <h2 class="text-2xl font-bold" data-i18n="pageRepoTitle">สื่อทั้งหมด</h2>
+        <p class="text-slate-400 text-sm" data-i18n="pageRepoSub">ค้นหาและจัดการสื่อการสอน</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <!-- View toggle -->
+        <div class="flex rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden">
+          <button id="view-cards" class="px-3 py-2 text-sm bg-brand-600 text-white" title="Card view" data-i18n-title="viewCards">
+            <i class="fa-solid fa-grip"></i>
+          </button>
+          <button id="view-table" class="px-3 py-2 text-sm bg-white dark:bg-slate-800" title="Table view" data-i18n-title="viewTable">
+            <i class="fa-solid fa-table-list"></i>
+          </button>
+        </div>
+        <button type="button" onclick="location.hash='#upload'" class="btn btn-primary"><i class="fa-solid fa-plus"></i> <span data-i18n="btnAdd">เพิ่ม</span></button>
+      </div>
+    </div>
+
+    <!-- Filter bar -->
+    <div class="ui-card shadow-card p-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-3">
+      <div class="lg:col-span-2">
+        <label class="label" data-i18n="labelSearch">ค้นหา</label>
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+          <input id="f-search" class="field pl-9"
+                 data-i18n-placeholder="placeholderSearch"
+                 placeholder="ชื่อ คำอธิบาย ผู้สร้าง…">
+        </div>
+      </div>
+      <div>
+        <label class="label" data-i18n="labelType">ประเภท</label>
+        <select id="f-type" class="field"><option value="" data-i18n="optAll">ทั้งหมด</option></select>
+      </div>
+      <div>
+        <label class="label" data-i18n="labelDept">แผนก</label>
+        <select id="f-dept" class="field"><option value="" data-i18n="optAll">ทั้งหมด</option></select>
+      </div>
+      <div>
+        <label class="label" data-i18n="labelGrade">ระดับชั้น</label>
+        <select id="f-grade" class="field"><option value="" data-i18n="optAll">ทั้งหมด</option></select>
+      </div>
+      <div class="flex items-end">
+        <button id="f-reset" class="btn btn-ghost w-full">
+          <i class="fa-solid fa-rotate-left"></i> <span data-i18n="btnReset">รีเซ็ต</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Results meta -->
+    <div class="flex items-center justify-between text-sm text-slate-400">
+      <span id="results-meta">—</span>
+      <button id="btn-export" class="btn btn-ghost text-xs">
+        <i class="fa-solid fa-file-csv"></i> <span data-i18n="btnExportCsv">ส่งออก CSV</span>
+      </button>
+    </div>
+
+    <!-- Card grid -->
+    <div id="media-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+
+    <!-- Table -->
+    <div id="media-table-wrap" class="ui-card shadow-card overflow-x-auto hidden">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th data-i18n="colTitle">ชื่อ</th>
+            <th data-i18n="colType">ประเภท</th>
+            <th data-i18n="colDept">แผนก</th>
+            <th data-i18n="colGrade">ระดับชั้น</th>
+            <th data-i18n="colViews">ยอดดู</th>
+            <th data-i18n="colStatus">สถานะ</th>
+            <th class="text-right" data-i18n="colActions">จัดการ</th>
+          </tr>
+        </thead>
+        <tbody id="media-tbody"></tbody>
+      </table>
+    </div>
+
+    <!-- Empty state -->
+    <div id="empty-state" class="hidden text-center py-16 text-slate-400">
+      <i class="fa-regular fa-folder-open text-5xl mb-3"></i>
+      <p class="font-medium" data-i18n="noMediaFound">ไม่พบสื่อ</p>
+      <p class="text-sm" data-i18n="noMediaSub">ลองเปลี่ยนตัวกรองหรือเพิ่มสื่อใหม่</p>
+    </div>
+
+    <!-- Pagination -->
+    <div id="pagination" class="flex items-center justify-center gap-1 pt-2"></div>
+  </section>
+</template>
+<!--
+  UploadPage.html
+  "Add New Media" view: drag & drop file upload with progress bar, or external
+  link entry, plus the metadata form. Behaviour: renderUpload() in JavaScript.html.
+-->
+<template id="page-upload">
+  <section class="max-w-3xl mx-auto space-y-6">
+
+    <div>
+      <h2 class="text-2xl font-bold" data-i18n="pageUploadTitle">เพิ่มสื่อใหม่</h2>
+      <p class="text-slate-400 text-sm" data-i18n="pageUploadSub">อัปโหลดไฟล์หรือเชื่อมโยงสื่อจากภายนอก</p>
+    </div>
+
+    <form id="upload-form" class="space-y-6">
+
+      <!-- Source toggle: file vs link -->
+      <div class="flex gap-2">
+        <button type="button" id="src-file" class="btn btn-primary flex-1">
+          <i class="fa-solid fa-file-arrow-up"></i> <span data-i18n="btnUploadFile">อัปโหลดไฟล์</span>
+        </button>
+        <button type="button" id="src-link" class="btn btn-ghost flex-1">
+          <i class="fa-solid fa-link"></i> <span data-i18n="btnExternalLink">ลิงก์ภายนอก</span>
+        </button>
+      </div>
+
+      <!-- File upload zone -->
+      <div id="file-section">
+        <label class="label" data-i18n="fieldLabel">ไฟล์</label>
+        <div id="dropzone" class="dropzone p-8 text-center">
+          <input type="file" id="file-input" class="hidden">
+          <i class="fa-solid fa-cloud-arrow-up text-4xl text-brand-400 mb-3"></i>
+          <p class="font-medium">
+            <span data-i18n="dzText">ลากและวางไฟล์ที่นี่ หรือ</span>
+            <span class="text-brand-600 underline cursor-pointer" id="browse-link" data-i18n="dzBrowse">เลือกไฟล์</span>
+          </p>
+          <p class="text-xs text-slate-400 mt-1" id="dz-hint">Documents, images, audio, video, PDF — up to 50&nbsp;MB</p>
+        </div>
+
+        <!-- Selected file + progress -->
+        <div id="file-preview" class="hidden mt-3 ui-card shadow-card p-4">
+          <div class="flex items-center gap-3">
+            <i id="file-icon" class="fa-solid fa-file text-2xl text-brand-500"></i>
+            <div class="flex-1 min-w-0">
+              <p id="file-name" class="font-medium truncate"></p>
+              <p id="file-size" class="text-xs text-slate-400"></p>
+            </div>
+            <button type="button" id="file-remove" class="text-slate-400 hover:text-red-500"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <div class="progress-track mt-3"><div id="progress-bar" class="progress-bar"></div></div>
+          <p id="progress-label" class="text-xs text-slate-400 mt-1" data-i18n="progressDefault">Ready</p>
+        </div>
+      </div>
+
+      <!-- External link -->
+      <div id="link-section" class="hidden">
+        <label class="label" data-i18n="fieldExtUrl">URL ภายนอก</label>
+        <input id="m-link" class="field"
+               data-i18n-placeholder="placeholderExtUrl"
+               placeholder="https://… (YouTube, เว็บไซต์ ฯลฯ)">
+
+        <label class="label mt-3" data-i18n="fieldThumbUrl">URL รูปตัวอย่าง (ไม่บังคับ)</label>
+        <input id="m-thumb" class="field"
+               data-i18n-placeholder="placeholderThumbUrl"
+               placeholder="เติมอัตโนมัติสำหรับลิงก์ Canva หรือวาง URL รูปภาพเอง">
+      </div>
+
+      <!-- Metadata -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="md:col-span-2">
+          <label class="label"><span data-i18n="fieldTitle">ชื่อสื่อ</span> <span class="text-red-500">*</span></label>
+          <input id="m-title" class="field" required>
+        </div>
+        <div>
+          <label class="label"><span data-i18n="fieldType">ประเภทสื่อ</span> <span class="text-red-500">*</span></label>
+          <select id="m-type" class="field" required></select>
+        </div>
+        <div>
+          <label class="label"><span data-i18n="fieldDept">แผนก / กลุ่มสาระ</span> <span class="text-red-500">*</span></label>
+          <select id="m-dept" class="field" required></select>
+        </div>
+        <div>
+          <label class="label"><span data-i18n="fieldGrade">ระดับชั้น</span> <span class="text-red-500">*</span></label>
+          <select id="m-grade" class="field" required></select>
+        </div>
+        <div>
+          <label class="label" data-i18n="fieldStatus">สถานะการเผยแพร่</label>
+          <select id="m-status" class="field"></select>
+        </div>
+        <div class="md:col-span-2">
+          <label class="label" data-i18n="fieldCreator">ชื่อผู้สร้าง</label>
+          <input id="m-creator" class="field"
+                 data-i18n-placeholder="fieldCreatorPh"
+                 placeholder="ค่าเริ่มต้นเป็นบัญชีของคุณ">
+        </div>
+        <div class="md:col-span-2">
+          <label class="label" data-i18n="fieldDesc">คำอธิบาย</label>
+          <textarea id="m-desc" rows="3" class="field"
+                    data-i18n-placeholder="fieldDescPh"
+                    placeholder="สรุปสั้นๆ ของเนื้อหา…"></textarea>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2">
+        <button type="button" onclick="location.hash='#repository'" class="btn btn-ghost" data-i18n="btnCancel">ยกเลิก</button>
+        <button type="submit" id="save-btn" class="btn btn-primary">
+          <i class="fa-solid fa-floppy-disk"></i> <span data-i18n="btnSave">บันทึกสื่อ</span>
+        </button>
+      </div>
+    </form>
+  </section>
+</template>
+<!--
+  CategoriesPage.html
+  "Category Management" view: add a department/group and list existing ones.
+  Behaviour: renderCategories() in JavaScript.html.
+-->
+<template id="page-categories">
+  <section class="space-y-6">
+    <div>
+      <h2 class="text-2xl font-bold" data-i18n="pageCatTitle">จัดการหมวดหมู่</h2>
+      <p class="text-slate-400 text-sm" data-i18n="pageCatSub">แผนกและกลุ่มสาระสำหรับจัดหมวดหมู่สื่อ</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <!-- Add form -->
+      <div class="ui-card shadow-card p-5 h-fit">
+        <h3 class="font-semibold mb-4">
+          <i class="fa-solid fa-plus text-brand-500 mr-2"></i><span data-i18n="addCategoryTitle">เพิ่มหมวดหมู่</span>
+        </h3>
+        <form id="cat-form" class="space-y-3">
+          <div>
+            <label class="label"><span data-i18n="fieldCatName">ชื่อ</span> <span class="text-red-500">*</span></label>
+            <input id="cat-name" class="field" required>
+          </div>
+          <div>
+            <label class="label" data-i18n="fieldCatType">ประเภท</label>
+            <select id="cat-type" class="field">
+              <option value="Department">Department</option>
+              <option value="Subject Group">Subject Group</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="label" data-i18n="fieldCatDesc">คำอธิบาย</label>
+            <textarea id="cat-desc" rows="2" class="field"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary w-full">
+            <i class="fa-solid fa-plus"></i> <span data-i18n="btnAdd">เพิ่ม</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- List -->
+      <div class="ui-card shadow-card p-5 lg:col-span-2">
+        <h3 class="font-semibold mb-4">
+          <i class="fa-solid fa-tags text-brand-500 mr-2"></i><span data-i18n="existingCatTitle">หมวดหมู่ที่มีอยู่</span>
+        </h3>
+        <div class="overflow-x-auto">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th data-i18n="fieldCatName">ชื่อ</th>
+                <th data-i18n="fieldCatType">ประเภท</th>
+                <th data-i18n="fieldCatDesc">คำอธิบาย</th>
+                <th class="text-right" data-i18n="colActions">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="cat-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</template>
+<!--
+  ReportsPage.html
+  "Statistical Reports" view: richer charts plus PDF / Excel export actions.
+  Behaviour: renderReports() in JavaScript.html.
+-->
+<template id="page-reports">
+  <section class="space-y-6">
+    <div class="flex items-center justify-between flex-wrap gap-3">
+      <div>
+        <h2 class="text-2xl font-bold" data-i18n="pageReportsTitle">รายงานสถิติ</h2>
+        <p class="text-slate-400 text-sm" data-i18n="pageReportsSub">ข้อมูลเชิงลึกและสรุปผล</p>
+      </div>
+      <div class="flex gap-2">
+        <button id="rep-pdf" class="btn btn-danger">
+          <i class="fa-solid fa-file-pdf"></i> <span data-i18n="btnDownloadPdf">ดาวน์โหลด PDF</span>
+        </button>
+        <button id="rep-csv" class="btn btn-accent">
+          <i class="fa-solid fa-file-excel"></i> <span data-i18n="btnExportExcel">ส่งออก Excel</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="rep-stat-cards"></div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="ui-card shadow-card p-5">
+        <h3 class="font-semibold mb-4" data-i18n="chartByDept">สื่อตามแผนก</h3>
+        <div class="h-72"><canvas id="rep-chart-dept"></canvas></div>
+      </div>
+      <div class="ui-card shadow-card p-5">
+        <h3 class="font-semibold mb-4" data-i18n="chartByStatus">สื่อตามสถานะ</h3>
+        <div class="h-72"><canvas id="rep-chart-status"></canvas></div>
+      </div>
+    </div>
+
+    <div class="ui-card shadow-card p-5">
+      <h3 class="font-semibold mb-4" data-i18n="chartMonthlyTrend">แนวโน้มการอัปโหลดรายเดือน</h3>
+      <div class="h-72"><canvas id="rep-chart-trend"></canvas></div>
+    </div>
+  </section>
+</template>
+<!--
+  SettingsPage.html
+  "System Settings" view: identity, appearance, data tools, and (admin) the
+  domain-restriction / role information panel. Behaviour: renderSettings().
+-->
+<template id="page-settings">
+  <section class="max-w-3xl mx-auto space-y-6">
+    <div>
+      <h2 class="text-2xl font-bold" data-i18n="pageSettingsTitle">การตั้งค่าระบบ</h2>
+      <p class="text-slate-400 text-sm" data-i18n="pageSettingsSub">การตั้งค่าและเครื่องมือข้อมูล</p>
+    </div>
+
+    <!-- Account -->
+    <div class="ui-card shadow-card p-5">
+      <h3 class="font-semibold mb-4">
+        <i class="fa-solid fa-user text-brand-500 mr-2"></i><span data-i18n="settingAccount">บัญชีผู้ใช้</span>
+      </h3>
+      <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+        <div>
+          <dt class="text-slate-400" data-i18n="settingSignedAs">เข้าสู่ระบบในชื่อ</dt>
+          <dd id="set-email" class="font-medium">—</dd>
+        </div>
+        <div>
+          <dt class="text-slate-400" data-i18n="settingRole">บทบาท</dt>
+          <dd id="set-role" class="font-medium">—</dd>
+        </div>
+      </dl>
+    </div>
+
+    <!-- Appearance -->
+    <div class="ui-card shadow-card p-5">
+      <h3 class="font-semibold mb-4">
+        <i class="fa-solid fa-palette text-brand-500 mr-2"></i><span data-i18n="settingAppearance">ธีมและรูปแบบ</span>
+      </h3>
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="font-medium" data-i18n="settingDarkMode">โหมดมืด</p>
+          <p class="text-xs text-slate-400" data-i18n="settingDarkModeDesc">สลับระหว่างธีมสว่างและมืด</p>
+        </div>
+        <button id="set-theme" class="btn btn-ghost">
+          <i class="fa-solid fa-circle-half-stroke"></i> <span data-i18n="settingToggle">สลับ</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Data tools -->
+    <div class="ui-card shadow-card p-5">
+      <h3 class="font-semibold mb-4">
+        <i class="fa-solid fa-database text-brand-500 mr-2"></i><span data-i18n="settingDataTools">เครื่องมือข้อมูล</span>
+      </h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button id="set-export" class="btn btn-ghost justify-start">
+          <i class="fa-solid fa-file-csv"></i> <span data-i18n="settingExportAll">ส่งออกข้อมูลทั้งหมด (CSV)</span>
+        </button>
+        <label class="btn btn-ghost justify-start cursor-pointer">
+          <i class="fa-solid fa-file-import"></i> <span data-i18n="settingImport">นำเข้าข้อมูล (CSV)</span>
+          <input type="file" id="set-import" accept=".csv" class="hidden">
+        </label>
+      </div>
+      <p class="text-xs text-slate-400 mt-2" data-i18n="settingImportNote">ไฟล์นำเข้าต้องมีหัวคอลัมน์เดียวกันกับไฟล์ส่งออก</p>
+    </div>
+
+    <!-- Admin / security -->
+    <div class="ui-card shadow-card p-5" id="admin-panel">
+      <h3 class="font-semibold mb-4">
+        <i class="fa-solid fa-shield-halved text-brand-500 mr-2"></i><span data-i18n="settingSecurity">ความปลอดภัยและการเข้าถึง</span>
+      </h3>
+      <ul class="text-sm space-y-2 text-slate-500 dark:text-slate-300">
+        <li><i class="fa-solid fa-check text-green-500 mr-2"></i>Authentication via Google account (handled by deployment settings)</li>
+        <li id="set-domain-line">
+          <i class="fa-solid fa-globe text-brand-500 mr-2"></i><span data-i18n="settingDomainLine">การจำกัดโดเมน:</span> <span id="set-domain" class="font-medium">—</span>
+        </li>
+        <li><i class="fa-solid fa-file-shield text-brand-500 mr-2"></i>Upload extension whitelist enforced server-side</li>
+        <li><i class="fa-solid fa-lock text-brand-500 mr-2"></i>Role-based permissions on every write/delete</li>
+      </ul>
+      <p class="text-xs text-slate-400 mt-3">
+        Domain restriction and admin emails are configured in <code>Config.gs</code> and the deployment access setting.
+      </p>
+    </div>
+  </section>
+</template>
+
+
+  <!-- Application logic (served from JavaScript.html) -->
+  <script src="app.js"></script>
+</body>
+</html>
