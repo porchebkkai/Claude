@@ -468,43 +468,71 @@ function applyI18n() {
 }
 
 /* ===========================================================================
-   1. SERVER BRIDGE
+   1. SERVER BRIDGE — fetch() against the REST API (server/routes), carrying
+   the `iqra-token` bearer token from localStorage when present. Replaces the
+   old Apps Script RPC bridge from the GAS client.
    =========================================================================== */
 
-function call(fn) {
-  var args = Array.prototype.slice.call(arguments, 1);
-  return new Promise(function (resolve, reject) {
-    google.script.run
-      .withSuccessHandler(resolve)
-      .withFailureHandler(reject)
-      [fn].apply(google.script.run, args);
+/* Builds a query string from a params object, skipping empty values. */
+function qs(params) {
+  var parts = [];
+  Object.keys(params || {}).forEach(function (k) {
+    var v = params[k];
+    if (v === undefined || v === null || v === '') return;
+    parts.push(encodeURIComponent(k) + '=' + encodeURIComponent(v));
+  });
+  return parts.length ? '?' + parts.join('&') : '';
+}
+
+/* fetch → REST API. Rejects with Error carrying the server's message. */
+function http(method, path, body) {
+  var headers = {};
+  var token = localStorage.getItem('iqra-token');
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  return fetch(path, {
+    method: method,
+    headers: headers,
+    body: body !== undefined ? JSON.stringify(body) : undefined
+  }).then(function (res) {
+    if (res.status === 401) {
+      localStorage.removeItem('iqra-token');
+      location.reload();
+      return new Promise(function () {}); // never resolves; page is reloading
+    }
+    if (!res.ok) {
+      return res.json().catch(function () { return null; }).then(function (j) {
+        throw new Error((j && j.error) || res.statusText);
+      });
+    }
+    return res.json();
   });
 }
 
 var api = {
-  bootstrap:        function () { return call('getBootstrapData'); },
-  dashboard:        function () { return call('getDashboardData'); },
-  list:             function (p) { return call('getMediaList', p); },
-  search:           function (p) { return call('searchMedia', p); },
-  getOne:           function (id) { return call('getMediaById', id); },
-  save:             function (rec) { return call('saveMediaData', rec); },
-  update:           function (id, f) { return call('updateMedia', id, f); },
-  remove:           function (id) { return call('deleteMedia', id); },
-  recordDownload:   function (id, a) { return call('recordDownload', id, a); },
-  categories:       function () { return call('getCategories'); },
-  addCategory:      function (c) { return call('addCategory', c); },
-  updateCategory:   function (id, f) { return call('updateCategory', id, f); },
-  deleteCategory:   function (id) { return call('deleteCategory', id); },
-  toggleFavorite:   function (id) { return call('toggleFavorite', id); },
-  myFavorites:      function () { return call('getMyFavorites'); },
-  comments:         function (id) { return call('getComments', id); },
-  addComment:       function (id, tx, r) { return call('addComment', id, tx, r); },
-  deleteComment:    function (id) { return call('deleteComment', id); },
-  upload:           function (p) { return call('uploadFile', p); },
-  canvaThumb:       function (url) { return call('fetchCanvaThumbnail', url); },
-  exportCsv:        function () { return call('exportMediaCsv'); },
-  importCsv:        function (csv) { return call('importMediaCsv', csv); },
-  reportPdf:        function () { return call('generateReportPdf'); }
+  bootstrap:      function ()        { return http('GET',    '/api/bootstrap'); },
+  dashboard:      function ()        { return http('GET',    '/api/dashboard'); },
+  list:           function (p)       { return http('GET',    '/api/media' + qs(p)); },
+  search:         function (p)       { return http('GET',    '/api/media/search' + qs(p)); },
+  getOne:         function (id)      { return http('GET',    '/api/media/' + encodeURIComponent(id)); },
+  save:           function (rec)     { return http('POST',   '/api/media', rec); },
+  update:         function (id, f)   { return http('PUT',    '/api/media/' + encodeURIComponent(id), f); },
+  remove:         function (id)      { return http('DELETE', '/api/media/' + encodeURIComponent(id)); },
+  recordDownload: function (id, a)   { return http('POST',   '/api/media/' + encodeURIComponent(id) + '/download', { action: a }); },
+  categories:     function ()        { return http('GET',    '/api/categories'); },
+  addCategory:    function (c)       { return http('POST',   '/api/categories', c); },
+  updateCategory: function (id, f)   { return http('PUT',    '/api/categories/' + encodeURIComponent(id), f); },
+  deleteCategory: function (id)      { return http('DELETE', '/api/categories/' + encodeURIComponent(id)); },
+  toggleFavorite: function (id)      { return http('POST',   '/api/favorites/toggle', { mediaId: id }); },
+  myFavorites:    function ()        { return http('GET',    '/api/favorites'); },
+  comments:       function (id)      { return http('GET',    '/api/media/' + encodeURIComponent(id) + '/comments'); },
+  addComment:     function (id, tx, r){ return http('POST',  '/api/media/' + encodeURIComponent(id) + '/comments', { text: tx, rating: r }); },
+  deleteComment:  function (id)      { return http('DELETE', '/api/comments/' + encodeURIComponent(id)); },
+  upload:         function (p)       { return http('POST',   '/api/upload', p); },
+  canvaThumb:     function (url)     { return http('POST',   '/api/canva/thumbnail', { url: url }); },
+  exportCsv:      function ()        { return http('GET',    '/api/export/csv'); },
+  importCsv:      function (csv)     { return http('POST',   '/api/import/csv', { csv: csv }); },
+  reportPdf:      function ()        { return http('GET',    '/api/export/pdf'); }
 };
 
 var Toast = Swal.mixin({
@@ -552,7 +580,8 @@ async function boot() {
 
   window.addEventListener('hashchange', route);
   if (!location.hash) {
-    location.hash = '#' + (window.INITIAL_PAGE || 'dashboard');
+    var qp = new URLSearchParams(location.search).get('page');
+    location.hash = '#' + (PAGES[qp] ? qp : 'dashboard');
   } else {
     route();
   }
