@@ -7,13 +7,12 @@
  * ---------------------------------------------------------------------------
  */
 
-const { Router } = require('express');
 const express = require('express');
 const { wrap } = require('../middleware/http');
 const { requireRole } = require('../middleware/auth');
 const { uploadFile } = require('../services/drive');
 
-const router = Router();
+const router = express.Router();
 
 router.post('/', express.json({ limit: '70mb' }), requireRole('Teacher'), wrap(async (req, res) => {
   res.json(await uploadFile(req.body));

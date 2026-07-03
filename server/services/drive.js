@@ -25,14 +25,27 @@ function getClient() {
 function _setClientForTests(fake) {
   driveClient = fake;
   folderIdCache.clear();
-  rootFolderIdPromise = null;
 }
 
 /* ----------------------------- Folder logic ----------------------------- */
 
-// Cache of resolved folder IDs, keyed by folder name.
+// Cache of folder-ID promises, keyed by folder name. Storing the in-flight
+// promise dedups concurrent first resolutions (no duplicate Drive folders);
+// a rejected promise is evicted so one transient error can't stick forever.
 const folderIdCache = new Map();
-let rootFolderIdPromise = null;
+
+function resolveFolderId(name, getParentId) {
+  if (!folderIdCache.has(name)) {
+    const promise = getParentId()
+      .then((parentId) => findOrCreateFolder(name, parentId))
+      .catch((err) => {
+        folderIdCache.delete(name);
+        throw err;
+      });
+    folderIdCache.set(name, promise);
+  }
+  return folderIdCache.get(name);
+}
 
 async function findOrCreateFolder(name, parentId) {
   const client = getClient();
@@ -53,16 +66,9 @@ async function findOrCreateFolder(name, parentId) {
 }
 
 /** Returns (creating if needed) the application's root Drive folder ID. */
-async function getRootFolderId() {
-  if (CONFIG.DRIVE_ROOT_ID) return CONFIG.DRIVE_ROOT_ID;
-  if (folderIdCache.has(CONFIG.ROOT_FOLDER_NAME)) return folderIdCache.get(CONFIG.ROOT_FOLDER_NAME);
-  if (!rootFolderIdPromise) {
-    rootFolderIdPromise = findOrCreateFolder(CONFIG.ROOT_FOLDER_NAME, 'root').then((id) => {
-      folderIdCache.set(CONFIG.ROOT_FOLDER_NAME, id);
-      return id;
-    });
-  }
-  return rootFolderIdPromise;
+function getRootFolderId() {
+  if (CONFIG.DRIVE_ROOT_ID) return Promise.resolve(CONFIG.DRIVE_ROOT_ID);
+  return resolveFolderId(CONFIG.ROOT_FOLDER_NAME, () => Promise.resolve('root'));
 }
 
 /**
@@ -70,13 +76,9 @@ async function getRootFolderId() {
  * @param {string} mediaType A value from CONFIG.MEDIA_TYPES.
  * @return {Promise<string>}
  */
-async function getTypeFolder(mediaType) {
+function getTypeFolder(mediaType) {
   const folderName = CONFIG.TYPE_FOLDERS[mediaType] || 'Other';
-  if (folderIdCache.has(folderName)) return folderIdCache.get(folderName);
-  const rootId = await getRootFolderId();
-  const folderId = await findOrCreateFolder(folderName, rootId);
-  folderIdCache.set(folderName, folderId);
-  return folderId;
+  return resolveFolderId(folderName, getRootFolderId);
 }
 
 /* -------------------------------- Helpers ------------------------------- */

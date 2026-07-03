@@ -2,7 +2,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { CONFIG } = require('../config');
 const { ApiError } = require('../services/sheets');
-const { uploadFile, trashDriveFile, _setClientForTests } = require('../services/drive');
+const { uploadFile, trashDriveFile, getTypeFolder, _setClientForTests } = require('../services/drive');
 
 /**
  * Fake Drive client. Folder lookups (`files.list`) are matched by the
@@ -146,4 +146,29 @@ test('trashDriveFile: client error -> false (never throws)', async () => {
 test('trashDriveFile: success -> true', async () => {
   _setClientForTests(makeFakeClient().client);
   assert.equal(await trashDriveFile('file-abc'), true);
+});
+
+test('folder resolution: transient error is not cached; next call succeeds', async () => {
+  const fake = makeFakeClient();
+  let failOnce = true;
+  const goodList = fake.client.files.list;
+  fake.client.files.list = async (args) => {
+    if (failOnce) { failOnce = false; throw new Error('transient Drive error'); }
+    return goodList(args);
+  };
+  _setClientForTests(fake.client);
+
+  await assert.rejects(() => getTypeFolder('Image'), /transient Drive error/);
+  const folderId = await getTypeFolder('Image');
+  assert.equal(folderId, fake.folders.Images);
+});
+
+test('folder resolution: concurrent first calls dedup to a single folder create', async () => {
+  const fake = makeFakeClient();
+  _setClientForTests(fake.client);
+
+  const [a, b] = await Promise.all([getTypeFolder('Image'), getTypeFolder('Image')]);
+  assert.equal(a, b);
+  // One create for the root folder + one for Images; no duplicates.
+  assert.equal(fake.listQueries.filter((q) => q.includes("name = 'Images'")).length, 1);
 });
