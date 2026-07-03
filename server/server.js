@@ -16,6 +16,7 @@ const { errorHandler } = require('./middleware/http');
 const bootstrapRoutes = require('./routes/bootstrap');
 const usersRoutes = require('./routes/users');
 const uploadRoutes = require('./routes/upload');
+const mediaRoutes = require('./routes/media');
 
 const app = express();
 
@@ -32,7 +33,8 @@ app.use(express.json({ limit: '5mb' }));
 app.use('/api/bootstrap', bootstrapRoutes);
 app.use('/api/users', usersRoutes);
 
-// --- Later tasks mount additional route modules here (media, categories, favorites, etc.) ---
+app.use('/api/media', mediaRoutes);
+// --- Later tasks mount additional route modules here (categories, favorites, etc.) ---
 
 app.use(errorHandler);
 
