@@ -223,6 +223,28 @@ test('getMediaById: missing id -> null', async () => {
   assert.equal(await getMediaById('nope'), null);
 });
 
+test('getMediaById: concurrent GET does not clobber a concurrent PUT (read must happen inside the lock)', async () => {
+  const tables = seed([mediaPayload('MED-1', 'Old title', TS, { viewCount: 5 })]);
+
+  await Promise.all([
+    getMediaById('MED-1'),
+    updateMedia('MED-1', { title: 'New title' })
+  ]);
+
+  const stored = JSON.parse(tables[CONFIG.SHEETS.MEDIA][0][2]);
+  assert.equal(stored.title, 'New title');
+});
+
+test('getMediaById: two concurrent GETs on the same id both land (no lost increment)', async () => {
+  const tables = seed([mediaPayload('MED-1', 'Doc', TS, { viewCount: 5 })]);
+
+  const [a, b] = await Promise.all([getMediaById('MED-1'), getMediaById('MED-1')]);
+
+  assert.deepEqual([a.viewCount, b.viewCount].sort(), [6, 7]);
+  const stored = JSON.parse(tables[CONFIG.SHEETS.MEDIA][0][2]);
+  assert.equal(stored.viewCount, 7);
+});
+
 /* ----------------------------------- updateMedia ----------------------------------- */
 
 test('updateMedia: preserves immutable fields (viewCount, uploadDate) and updates others', async () => {

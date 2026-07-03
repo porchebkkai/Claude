@@ -176,11 +176,17 @@ async function searchMedia(params) {
  * @return {Promise<Object|null>}
  */
 async function getMediaById(mediaId) {
-  const found = await findById(MEDIA, mediaId);
-  if (!found) return null;
-
-  const next = (Number(found.viewCount) || 0) + 1;
+  // ponytail: the miss-check read happens inside the lock too (not just the
+  // write) -- withLock is a plain promise queue, not a real mutex, so reading
+  // outside it let a concurrent PUT's changes get clobbered by this stale
+  // snapshot, and two concurrent GETs would both compute the same "next"
+  // count (lost increment). Re-fetching inside the lock, same as
+  // incrementViewCount, makes read-modify-write atomic w.r.t. other lock users.
   return withLock(async () => {
+    const found = await findById(MEDIA, mediaId);
+    if (!found) return null;
+
+    const next = (Number(found.viewCount) || 0) + 1;
     const rest = { ...found };
     delete rest._row;
     await updateById(MEDIA, mediaId, { ...rest, viewCount: next });
