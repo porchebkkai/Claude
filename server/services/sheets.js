@@ -71,13 +71,17 @@ function _setClientForTests(fake) {
 }
 
 /**
- * A Sheets API error whose message references the tab/range means the tab
- * doesn't exist. Normalise that into the app's standard "run setup" error;
- * anything else is rethrown as-is.
+ * A missing tab surfaces from the Sheets API as an "unable to parse range"
+ * error (the range references a sheet name that doesn't exist). Normalise
+ * that specific signal into the app's standard "run setup" error; anything
+ * else is rethrown as-is. (Previously this also matched any error whose
+ * message merely *mentioned* the tab name, which misclassified unrelated
+ * API errors — e.g. a quota or permission error that happens to echo the
+ * range/tab name back — as "sheet not found".)
  */
 function wrapSheetError(err, tab) {
   const msg = (err && err.message) || String(err);
-  if (msg.indexOf(tab) !== -1 || /unable to parse range/i.test(msg)) {
+  if (/unable to parse range/i.test(msg)) {
     throw new ApiError(500, `Sheet "${tab}" not found. Run initDatabase() first.`);
   }
   throw err;

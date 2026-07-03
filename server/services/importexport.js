@@ -182,7 +182,9 @@ async function generateReportPdf() {
   doc.fontSize(14).fillColor('#2563eb').text('Most Viewed');
   doc.fontSize(11).fillColor('#1f2937');
   data.topViewed.forEach((m) => {
-    doc.text(`${escapeHtml(m.title)} — ${escapeHtml(m.mediaType)} — ${Number(m.viewCount) || 0} views`);
+    // pdfkit's .text() draws raw text, not HTML — escaping here would render
+    // literal "&amp;" etc. instead of the actual character.
+    doc.text(`${m.title} — ${m.mediaType} — ${Number(m.viewCount) || 0} views`);
   });
 
   doc.end();

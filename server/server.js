@@ -1,5 +1,3 @@
-process.env.TZ = process.env.APP_TZ || 'Asia/Bangkok';
-
 /**
  * server.js
  * ---------------------------------------------------------------------------
@@ -10,7 +8,7 @@ process.env.TZ = process.env.APP_TZ || 'Asia/Bangkok';
 
 const express = require('express');
 const cors = require('cors');
-const { CONFIG } = require('./config');
+const { CONFIG, assertGoogleClientId } = require('./config');
 const { identify } = require('./middleware/auth');
 const { errorHandler } = require('./middleware/http');
 const bootstrapRoutes = require('./routes/bootstrap');
@@ -34,6 +32,15 @@ app.use('/api/upload', uploadRoutes);
 
 app.use(express.json({ limit: '5mb' }));
 
+// A POST without a JSON Content-Type leaves req.body undefined, which crashes
+// route handlers that read it (req.body.foo) with a TypeError -> 500 instead
+// of a clean 400. Normalise to {} so validation further down the chain can
+// produce the right error.
+app.use((req, res, next) => {
+  if (req.body === undefined) req.body = {};
+  next();
+});
+
 app.use('/api/bootstrap', bootstrapRoutes);
 app.use('/api/users', usersRoutes);
 
@@ -46,6 +53,7 @@ app.use('/api/canva', canvaRoutes);
 app.use(errorHandler);
 
 if (require.main === module) {
+  assertGoogleClientId();
   app.listen(CONFIG.PORT, () => console.log(`Server listening on port ${CONFIG.PORT}`));
 }
 

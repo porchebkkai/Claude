@@ -9,6 +9,11 @@
 
 require('dotenv').config();
 
+// Must run after dotenv.config() so a TZ override set only in .env (and not
+// exported in the parent shell) still takes effect. Read at require-time,
+// before any date formatting (CSV/PDF exports, timestamps) happens.
+process.env.TZ = process.env.APP_TZ || 'Asia/Bangkok';
+
 /** Global configuration object. Accessed everywhere as CONFIG. */
 const CONFIG = {
   /** Human-friendly name shown in the header / browser tab. */
@@ -169,4 +174,21 @@ function getGradeLevels() {
   ];
 }
 
-module.exports = { CONFIG, getGradeLevels };
+/**
+ * Fails fast if GOOGLE_CLIENT_ID is unset. Without it, google-auth-library's
+ * verifyIdToken({ audience: '' }) skips the audience check entirely, so any
+ * valid Google-issued ID token from ANY OAuth client would authenticate —
+ * an identity bypass from a forgotten env var. Called only when the server
+ * actually starts (see server.js's require.main === module guard), never at
+ * module-require time, so tests that require('./config')/('./server') don't
+ * need a real client id.
+ */
+function assertGoogleClientId() {
+  if (!CONFIG.GOOGLE_CLIENT_ID) {
+    throw new Error(
+      'GOOGLE_CLIENT_ID must be set — refusing to start with unverifiable ID token audience.'
+    );
+  }
+}
+
+module.exports = { CONFIG, getGradeLevels, assertGoogleClientId };

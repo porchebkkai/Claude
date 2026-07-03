@@ -18,8 +18,9 @@ router.get('/', requireRole('Admin'), wrap(async (req, res) => {
 }));
 
 router.put('/:email/role', requireRole('Admin'), wrap(async (req, res) => {
-  const email = decodeURIComponent(req.params.email);
-  res.json(await setUserRole(email, req.body.role));
+  // Express 4 already URL-decodes route params — decoding again here was a
+  // no-op for normal emails but threw URIError (-> 500) on a literal "%".
+  res.json(await setUserRole(req.params.email, req.body.role));
 }));
 
 module.exports = router;
